@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#3f9f52">
 <meta name="description" content="Application gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2, créée par Anas Zouari.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach IELTS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -505,6 +507,12 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 .hqrCode{flex:none;padding:10px;border-radius:28px;background:linear-gradient(145deg,#e8f5dc,#fff);box-shadow:0 18px 40px -24px #2f6b3a99;animation:pop .6s both}
 .hqrCode svg{display:block;width:min(210px,62vw);height:auto}
 .hqr>div:last-child{flex:1 1 260px}
+
+#instFab{position:fixed;right:18px;bottom:18px;z-index:35;display:flex;align-items:center;gap:8px;min-height:50px;padding:12px 20px;border-radius:99px;border:0;background:#3f9f52;color:#fff;font:800 15px Manrope,sans-serif;box-shadow:0 16px 34px -12px #2f6b3a99;animation:pop .5s both}
+#instFab:hover{background:#36894a}
+@media(max-width:700px){#instFab{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;padding:10px 16px;min-height:44px;font-size:14px}}
+.spInst{margin-top:10px;min-height:40px;padding:8px 18px;border-radius:99px;border:1px solid #3f9f52;background:#fff;color:#2e7d32;font:700 14px Manrope,sans-serif;cursor:pointer;opacity:0;animation:spW .5s ease 3s forwards}
+#modal{z-index:130!important}
 </style>
 </head>
 <body>
@@ -552,11 +560,12 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
     <p class="spLine"><span style="animation-delay:2.00s">welcomes</span> <span style="animation-delay:2.12s">you</span> <span style="animation-delay:2.24s">to</span> <span style="animation-delay:2.36s">the</span></p>
     <h1 class="spTitle"><span style="animation-delay:2.50s"><b>English</b></span> <span style="animation-delay:2.65s">Learning</span> <span style="animation-delay:2.80s">Program</span></h1>
     <div class="spBar"><i></i></div>
-    <button id="spGo" type="button">Commencer</button>
+    <button id="spGo" type="button">Commencer</button><br><button class="spInst hide" type="button" data-install>Installer l'app sur cet appareil</button>
     <span class="spSig">Mon coach IELTS · une application créée par Anas Zouari</span>
   </div>
 </div>
-<script>(()=>{const s=document.getElementById('splash'),b=document.getElementById('spGo');let done=0;const close=()=>{if(done)return;done=1;try{const u=new SpeechSynthesisUtterance('Anas Zouari welcomes you to the English learning program.');u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}s.classList.add('out');setTimeout(()=>s.remove(),750)};b.addEventListener('click',close);setTimeout(()=>{try{b.focus({preventScroll:true})}catch(_){}},2700)})()</script>
+<script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;document.dispatchEvent(new Event('bip'))});
+(()=>{const s=document.getElementById('splash'),b=document.getElementById('spGo');let done=0;const close=()=>{if(done)return;done=1;try{const u=new SpeechSynthesisUtterance('Anas Zouari welcomes you to the English learning program.');u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}s.classList.add('out');setTimeout(()=>s.remove(),750)};b.addEventListener('click',close);setTimeout(()=>{try{b.focus({preventScroll:true})}catch(_){}},2700)})()</script>
 
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><canvas id="bgc"></canvas><div id="glow"></div>
 <header id="top"><div class="hero">
@@ -576,6 +585,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 </div></header>
 <nav id="navbar"><div class="top"><a class="brand" href="#accueil" aria-label="Accueil"><svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></svg><span><b>Coach <span>IELTS</span></b><small>par Anas Zouari</small></span></a><div id="ngroups" role="tablist"></div><div class="nring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2f6b3a1a" stroke-width="4"/><circle id="nrArc" cx="18" cy="18" r="15" fill="none" stroke="#3f9f52" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 95"/></svg><span id="rgTxt">Séance 0 %</span></div></div><div id="nsub"></div></nav>
 <div id="nbottom"></div>
+<button id="instFab" class="hide" type="button" data-install><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer l'app</button>
 
 <main>
 
@@ -5582,7 +5592,23 @@ async function ensurePic(w, done) {
 /* ================== QR CODES ET INVITATIONS ================== */
 const APP_URL = 'https://anszouari-creator.github.io/coach-ielts/';
 const WEB = !window.claude?.use && /github\.io$/.test(location.hostname);
-const BUILD = '20261223-2110';
+const BUILD = '20261223-2125';
+if (WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const UA = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const canInstall = () => WEB && !standalone() && (!!window.__bip || isIOS);
+function updInstall() { const ok = canInstall(); document.querySelectorAll('[data-install]').forEach(b => b.classList.toggle('hide', !ok)); }
+async function doInstall() {
+  if (window.__bip) { const p = window.__bip; window.__bip = null; try { await p.prompt(); const r = await p.userChoice; if (r?.outcome === 'accepted') toast('Installation en cours… l\'icône va apparaître sur ton écran.'); } catch {} updInstall(); return; }
+  if (isIOS) {
+    const safari = !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|WhatsApp/i.test(UA);
+    modal(`<svg width="64" height="64" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></svg><h3>Installer sur iPhone</h3>${safari ? '' : '<p style="font-weight:800;color:var(--bad)">Ouvre d\'abord ce lien dans Safari.</p>'}<ol style="text-align:left;line-height:1.7;margin:8px auto;max-width:300px"><li>Touche <b>Partager</b> <svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" stroke="#2e8fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg> en bas de Safari.</li><li>Choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Touche <b>Ajouter</b> : l'icône verte apparaît.</li></ol>`);
+  }
+}
+document.addEventListener('bip', updInstall);
+addEventListener('appinstalled', () => { window.__bip = null; updInstall(); toast('App installée ! Retrouve l\'icône verte sur ton écran.'); confetti(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-install]')) { e.stopPropagation(); doInstall(); } });
+setTimeout(updInstall, 0);
 if (WEB) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => { const m = /const BUILD = '([\d-]+)'/.exec(t); if (m && m[1] !== BUILD) { let k = 'cb-reload-' + m[1]; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch {} location.reload(); } }).catch(() => {});
 function qrSVG(text, size = 220) {
   try {
@@ -5618,7 +5644,8 @@ function renderHomeQR() {
   el.innerHTML = `<div class="hqr"><div class="hqrCode">${qrLogoSVG(APP_URL, 210)}</div><div><h2 style="font-size:26px">Partage l'app</h2>
     <p style="margin:4px 0 10px">Fais scanner ce code avec l'appareil photo d'un téléphone : <b>Mon coach IELTS s'ouvre tout de suite</b>, gratuitement et sans compte.</p>
     <p class="small">Pour jouer contre un ami, crée un duel dans <a href="#jeux">Jeux › Duel</a> : il aura son propre QR code.</p>
-    <div class="btns"><button data-copy="${esc(APP_URL)}">Copier le lien</button></div></div></div>`;
+    <div class="btns"><button class="go hide" data-install>Installer l'app</button><button data-copy="${esc(APP_URL)}">Copier le lien</button></div></div></div>`;
+  updInstall();
 }
 function shareBox(kind, code) {
   const url = kind === 'duel' ? `${APP_URL}#duel-${code.toLowerCase()}` : APP_URL;
