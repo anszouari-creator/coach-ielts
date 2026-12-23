@@ -5539,8 +5539,10 @@ function qrSVG(text, size = 220) {
     return `<svg class="qr" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="${W}" height="${W}" rx="2" fill="#fff"/><path d="${d}" fill="#1f3324"/></svg>`;
   } catch { return '<p class="small">QR code indisponible.</p>'; }
 }
+let qrN = 0;
 function qrLogoSVG(text, size = 240) {
   try {
+    const gid = 'qg' + (++qrN);
     const q = qrcode(0, 'H'); q.addData(text); q.make();
     const n = q.getModuleCount(), m = 3, W = n + m * 2, c0 = n / 2, L = Math.round(n * 0.26) | 1, lo = Math.floor(c0 - L / 2), hi = lo + L;
     const finder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
@@ -5552,8 +5554,8 @@ function qrLogoSVG(text, size = 240) {
     const fp = (x, y) => `<path d="M${x + m} ${y + m}h7v7h-7zM${x + m + 1} ${y + m + 1}v5h5v-5z" fill="#1f5e2a" fill-rule="evenodd"/><rect x="${x + m + 2}" y="${y + m + 2}" width="3" height="3" rx=".35" fill="#2e7d32"/>`;
     const s = L + 1.2, x0 = lo - 0.6 + m, k = s / 32;
     return `<svg class="qr qrLogo" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR code de l'application">
-      <defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e7d32"/><stop offset="1" stop-color="#5f8f1c"/></linearGradient></defs>
-      <rect width="${W}" height="${W}" rx="${W * 0.12}" fill="#fff"/><g fill="url(#qg)">${dots}</g>${fp(0, 0)}${fp(n - 7, 0)}${fp(0, n - 7)}
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e7d32"/><stop offset="1" stop-color="#5f8f1c"/></linearGradient></defs>
+      <rect width="${W}" height="${W}" rx="${W * 0.12}" fill="#fff"/><g fill="#2e7d32" style="fill:url(#${gid})">${dots}</g>${fp(0, 0)}${fp(n - 7, 0)}${fp(0, n - 7)}
       <rect x="${x0 - .7}" y="${x0 - .7}" width="${s + 1.4}" height="${s + 1.4}" rx="${s * 0.3}" fill="#fff"/>
       <g transform="translate(${x0} ${x0}) scale(${k})"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></g></svg>`;
   } catch { return qrSVG(text, size); }
