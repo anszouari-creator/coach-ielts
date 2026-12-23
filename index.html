@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#3f9f52">
-<meta name="description" content="Application gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2.">
+<meta name="description" content="Application gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2, créée par Anas Zouari.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="author" content="Anas Zouari">
 <title>Mon coach IELTS</title>
 <meta name="claude:search" content="Application personnelle pour apprendre l'anglais et préparer l'IELTS, au style clair vert pistache avec fond animé : niveaux A1 à C2, cartes de vocabulaire illustrées, dictées et écoutes longues à plusieurs voix, oral avec coach de prononciation, écrit, grammaire, lecture, mode aventure, examen blanc chronométré avec rapport PDF, carnet d'erreurs, anglais technique pour ingénieur, jeux et duels avec QR code. Chaque mot anglais se traduit en français d'un toucher.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f4f9ee;--bg2:#ffffff;--card:#ffffffd9;--card2:#ffffff;--line:#d6e7c8;--ink:#1f3324;--mut:#5f7363;--co:#3f9f52;--te:#6fa832;--go:#5f8f1c;--ok:#2e7d32;--bad:#d84343;--mid:#b7791f;--red:#3f9f52;--redd:#2e7d32;--yel:#9ccc65}
 *{box-sizing:border-box;min-width:0}
@@ -85,7 +86,7 @@ input[type=range]{accent-color:var(--go)}
 #navbar{position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 10px 30px -26px #2f6b3a80}
 #navbar .top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto;padding:9px max(3vw,12px)}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:800 17px Sora,sans-serif;flex:none}
-.brand span{color:var(--co)}
+.brand b span{color:var(--co)}
 #ngroups{display:flex;gap:3px;margin:0 auto;padding:4px;border-radius:99px;background:#2f6b3a0d;border:1px solid #2f6b3a0f}
 #ngroups a,#nbottom a{position:relative;display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;color:var(--mut);font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
 #ngroups a:hover{color:var(--ink)}
@@ -507,6 +508,53 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 </style>
 </head>
 <body>
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(1200px 700px at 20% 10%,#d9efc4,transparent 60%),radial-gradient(900px 600px at 90% 90%,#c5e1a5,transparent 60%),linear-gradient(160deg,#f4f9ee,#e4f2d6);transition:opacity .7s,transform .7s,filter .7s;cursor:pointer}
+#splash.out{opacity:0;transform:scale(1.08);filter:blur(6px);pointer-events:none}
+#splash .fl{position:absolute;inset:0;pointer-events:none}
+#splash .fl span{position:absolute;left:var(--x);bottom:-40px;font:700 clamp(15px,2.4vw,24px) Sora,sans-serif;color:#3f9f5230;animation:spUp var(--t) linear var(--d) infinite}
+@keyframes spUp{to{transform:translateY(-115vh) rotate(-6deg)}}
+#splash .ring{position:absolute;width:min(80vmin,640px);aspect-ratio:1;border-radius:50%;border:2px dashed #3f9f5233;animation:spRot 30s linear infinite}
+#splash .ring.r2{width:min(58vmin,460px);border-style:solid;border-color:#9ccc6533;animation-duration:20s;animation-direction:reverse}
+@keyframes spRot{to{transform:rotate(360deg)}}
+.spCard{position:relative;text-align:center;padding:clamp(22px,5vw,46px) clamp(20px,6vw,60px);border-radius:34px;background:#ffffffc9;backdrop-filter:blur(14px);border:1px solid #d6e7c8;box-shadow:0 40px 100px -40px #2f6b3a80;max-width:min(92vw,680px);animation:spIn .9s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes spIn{from{opacity:0;transform:translateY(30px) scale(.92)}}
+.spLogo{width:84px;height:84px;margin:0 auto 4px;animation:spLogo 1.1s cubic-bezier(.3,1.6,.4,1) .2s both}
+@keyframes spLogo{from{transform:scale(0) rotate(-200deg)}}
+.spName{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.spName text{font:700 92px "Dancing Script",cursive;fill:#2e7d32;fill-opacity:0;stroke:#2e7d32;stroke-width:1.6;stroke-dasharray:900;stroke-dashoffset:900;animation:spDraw 2s ease .6s forwards,spFill .8s ease 2.1s forwards}
+@keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spFill{to{fill-opacity:1;stroke-width:0}}
+.spName .ul{fill:none;stroke:#9ccc65;stroke-width:5;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1s ease 2s forwards}
+.spLine{margin:2px 0 0;font:600 clamp(16px,2.6vw,21px) Manrope,sans-serif;color:#5f7363}
+.spLine span,.spTitle span{display:inline-block;opacity:0;transform:translateY(14px);animation:spW .5s ease forwards}
+@keyframes spW{to{opacity:1;transform:none}}
+.spTitle{margin:4px 0 0;font:800 clamp(26px,5.4vw,44px)/1.1 Sora,sans-serif;color:#1f3324}
+.spTitle b{background:linear-gradient(100deg,#3f9f52,#5f8f1c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spBar{height:6px;width:min(320px,70%);margin:22px auto 0;border-radius:9px;background:#2f6b3a14;overflow:hidden}
+.spBar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9ccc65,#3f9f52);animation:spBar 4.4s linear forwards}
+@keyframes spBar{to{width:100%}}
+#spGo{margin-top:18px;min-height:48px;padding:12px 30px;border-radius:99px;border:0;background:#3f9f52;color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px #3f9f52aa;opacity:0;animation:spW .5s ease 2.6s forwards}
+#spGo:hover{background:#36894a}
+.spSig{display:block;margin-top:14px;font:600 12.5px Manrope,sans-serif;color:#5f7363;opacity:0;animation:spW .5s ease 3s forwards}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+.credit{text-align:center;margin:28px auto 0;padding:18px 12px 4px;border-top:1px solid #d6e7c8;color:#5f7363;font-size:14px}
+.credit b{font:700 22px "Dancing Script",cursive;color:#2e7d32;margin:0 4px;vertical-align:-2px}
+.brand small{display:block;font:600 11px Manrope,sans-serif;color:#5f7363;margin-top:-2px}
+@media(max-width:860px){.brand small{display:none}}
+</style>
+<div id="splash" role="dialog" aria-label="Bienvenue dans Mon coach IELTS">
+  <div class="ring"></div><div class="ring r2"></div><div class="fl"><span style="--x:4%;--d:0.0s;--t:9s">vocabulary</span><span style="--x:41%;--d:0.5s;--t:11s">listening</span><span style="--x:78%;--d:1.0s;--t:13s">speaking</span><span style="--x:23%;--d:1.5s;--t:15s">writing</span><span style="--x:60%;--d:2.0s;--t:9s">grammar</span><span style="--x:5%;--d:0.0s;--t:11s">reading</span><span style="--x:42%;--d:0.5s;--t:13s">fluency</span><span style="--x:79%;--d:1.0s;--t:15s">confidence</span><span style="--x:24%;--d:1.5s;--t:9s">travel</span><span style="--x:61%;--d:2.0s;--t:11s">engineer</span><span style="--x:6%;--d:0.0s;--t:13s">friendship</span><span style="--x:43%;--d:0.5s;--t:15s">success</span></div>
+  <div class="spCard">
+    <svg class="spLogo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></svg>
+    <svg class="spName" viewBox="0 0 560 130" role="img" aria-label="Anas Zouari"><text x="280" y="92" text-anchor="middle">Anas Zouari</text><path class="ul" d="M110 112 Q280 128 450 106"/></svg>
+    <p class="spLine"><span style="animation-delay:2.00s">welcomes</span> <span style="animation-delay:2.12s">you</span> <span style="animation-delay:2.24s">to</span> <span style="animation-delay:2.36s">the</span></p>
+    <h1 class="spTitle"><span style="animation-delay:2.50s"><b>English</b></span> <span style="animation-delay:2.65s">Learning</span> <span style="animation-delay:2.80s">Program</span></h1>
+    <div class="spBar"><i></i></div>
+    <button id="spGo" type="button">Commencer</button>
+    <span class="spSig">Mon coach IELTS · une application créée par Anas Zouari</span>
+  </div>
+</div>
+<script>(()=>{const s=document.getElementById('splash');let done=0;const close=()=>{if(done)return;done=1;s.classList.add('out');setTimeout(()=>s.remove(),750)};setTimeout(close,4800);s.addEventListener('click',e=>{if(e.target.id==='spGo'){try{const u=new SpeechSynthesisUtterance('Anas Zouari welcomes you to the English learning program.');u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}close()});addEventListener('keydown',close,{once:true})})()</script>
 
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><canvas id="bgc"></canvas><div id="glow"></div>
 <header id="top"><div class="hero">
@@ -524,7 +572,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
   </div>
   <div class="gaugeC"><svg id="gauge" viewBox="0 0 300 200"></svg><div id="gSk"></div></div>
 </div></header>
-<nav id="navbar"><div class="top"><a class="brand" href="#accueil" aria-label="Accueil"><svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></svg><b>Coach <span>IELTS</span></b></a><div id="ngroups" role="tablist"></div><div class="nring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2f6b3a1a" stroke-width="4"/><circle id="nrArc" cx="18" cy="18" r="15" fill="none" stroke="#3f9f52" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 95"/></svg><span id="rgTxt">Séance 0 %</span></div></div><div id="nsub"></div></nav>
+<nav id="navbar"><div class="top"><a class="brand" href="#accueil" aria-label="Accueil"><svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></svg><span><b>Coach <span>IELTS</span></b><small>par Anas Zouari</small></span></a><div id="ngroups" role="tablist"></div><div class="nring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2f6b3a1a" stroke-width="4"/><circle id="nrArc" cx="18" cy="18" r="15" fill="none" stroke="#3f9f52" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 95"/></svg><span id="rgTxt">Séance 0 %</span></div></div><div id="nsub"></div></nav>
 <div id="nbottom"></div>
 
 <main>
@@ -763,6 +811,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
   </div>
   <div class="card" style="margin-top:16px" id="invBox"></div>
 </section>
+<footer class="credit">Conçue et créée par <b>Anas Zouari</b> · Mon coach IELTS · 2026</footer>
 </main>
 
 <canvas id="fx"></canvas>

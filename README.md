@@ -1,5 +1,7 @@
 # Mon coach IELTS
 
+Une application conçue et créée par **Anas Zouari**.
+
 Application web gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2.
 
 **Ouvrir l'application : https://anszouari-creator.github.io/coach-ielts/**
