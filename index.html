@@ -509,7 +509,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(1200px 700px at 20% 10%,#d9efc4,transparent 60%),radial-gradient(900px 600px at 90% 90%,#c5e1a5,transparent 60%),linear-gradient(160deg,#f4f9ee,#e4f2d6);transition:opacity .7s,transform .7s,filter .7s;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(1200px 700px at 20% 10%,#d9efc4,transparent 60%),radial-gradient(900px 600px at 90% 90%,#c5e1a5,transparent 60%),linear-gradient(160deg,#f4f9ee,#e4f2d6);transition:opacity .7s,transform .7s,filter .7s}
 #splash.out{opacity:0;transform:scale(1.08);filter:blur(6px);pointer-events:none}
 #splash .fl{position:absolute;inset:0;pointer-events:none}
 #splash .fl span{position:absolute;left:var(--x);bottom:-40px;font:700 clamp(15px,2.4vw,24px) Sora,sans-serif;color:#3f9f5230;animation:spUp var(--t) linear var(--d) infinite}
@@ -531,9 +531,11 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 .spTitle{margin:4px 0 0;font:800 clamp(26px,5.4vw,44px)/1.1 Sora,sans-serif;color:#1f3324}
 .spTitle b{background:linear-gradient(100deg,#3f9f52,#5f8f1c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .spBar{height:6px;width:min(320px,70%);margin:22px auto 0;border-radius:9px;background:#2f6b3a14;overflow:hidden}
-.spBar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9ccc65,#3f9f52);animation:spBar 4.4s linear forwards}
+.spBar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#9ccc65,#3f9f52);animation:spBar 2.6s ease-out forwards}
 @keyframes spBar{to{width:100%}}
-#spGo{margin-top:18px;min-height:48px;padding:12px 30px;border-radius:99px;border:0;background:#3f9f52;color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px #3f9f52aa;opacity:0;animation:spW .5s ease 2.6s forwards}
+#spGo{margin-top:18px;min-height:52px;padding:13px 38px;border-radius:99px;border:0;background:#3f9f52;color:#fff;font:800 17px Manrope,sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px #3f9f52aa;opacity:0;animation:spW .5s ease 2.6s forwards,spPulse 2s ease-in-out 3.2s infinite}
+@keyframes spPulse{0%,100%{box-shadow:0 14px 30px -12px #3f9f52aa,0 0 0 0 #3f9f5255}50%{box-shadow:0 14px 30px -12px #3f9f52aa,0 0 0 12px #3f9f5200}}
+#spGo:focus-visible{outline:3px solid #9ccc65;outline-offset:3px}
 #spGo:hover{background:#36894a}
 .spSig{display:block;margin-top:14px;font:600 12.5px Manrope,sans-serif;color:#5f7363;opacity:0;animation:spW .5s ease 3s forwards}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
@@ -554,7 +556,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
     <span class="spSig">Mon coach IELTS · une application créée par Anas Zouari</span>
   </div>
 </div>
-<script>(()=>{const s=document.getElementById('splash');let done=0;const close=()=>{if(done)return;done=1;s.classList.add('out');setTimeout(()=>s.remove(),750)};setTimeout(close,4800);s.addEventListener('click',e=>{if(e.target.id==='spGo'){try{const u=new SpeechSynthesisUtterance('Anas Zouari welcomes you to the English learning program.');u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}close()});addEventListener('keydown',close,{once:true})})()</script>
+<script>(()=>{const s=document.getElementById('splash'),b=document.getElementById('spGo');let done=0;const close=()=>{if(done)return;done=1;try{const u=new SpeechSynthesisUtterance('Anas Zouari welcomes you to the English learning program.');u.lang='en-GB';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}s.classList.add('out');setTimeout(()=>s.remove(),750)};b.addEventListener('click',close);setTimeout(()=>{try{b.focus({preventScroll:true})}catch(_){}},2700)})()</script>
 
 <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><canvas id="bgc"></canvas><div id="glow"></div>
 <header id="top"><div class="hero">
