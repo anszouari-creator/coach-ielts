@@ -1,0 +1,19 @@
+# Mon coach IELTS
+
+Application web gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2.
+
+**Ouvrir l'application : https://anszouari-creator.github.io/coach-ielts/**
+
+- Vocabulaire illustré avec répétition espacée, grammaire avec cours, dictées et écoutes longues
+- Oral avec coach de prononciation, écrit, lecture TRUE / FALSE / NOT GIVEN
+- Mode aventure « Mission à l'étranger », examen blanc chronométré avec rapport PDF
+- Carnet d'erreurs, anglais technique pour ingénieur, jeux et duels entre amis (code ou QR code)
+- Chaque mot anglais se traduit en français d'un simple toucher
+
+La progression est gardée dans le navigateur de chaque personne. Aucune donnée n'est envoyée.
+
+## Crédits et licences
+
+- Dictionnaire anglais-français : [FreeDict](https://freedict.org/) (eng-fra), licence GNU GPL.
+- Génération des QR codes : [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase, licence MIT. « QR Code » est une marque déposée de DENSO WAVE INCORPORATED.
+- Création des PDF : [jsPDF](https://github.com/parallax/jsPDF), licence MIT (chargé depuis cdnjs).
