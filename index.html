@@ -499,6 +499,11 @@ input.okIn{border-color:var(--ok)!important;background:#2e7d3214}input.badIn{bor
 .shTx{flex:1 1 260px}.shTx h3{font-size:20px;margin:0 0 6px}.shTx ol{padding-left:1.2em;margin:0 0 8px}
 details.inv{margin:10px 0;padding:10px 14px;border-radius:16px;background:#ffffffb0;border:1px solid var(--line)}
 details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .shareBox{margin-top:12px}
+
+.hqr{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.hqrCode{flex:none;padding:10px;border-radius:28px;background:linear-gradient(145deg,#e8f5dc,#fff);box-shadow:0 18px 40px -24px #2f6b3a99;animation:pop .6s both}
+.hqrCode svg{display:block;width:min(210px,62vw);height:auto}
+.hqr>div:last-child{flex:1 1 260px}
 </style>
 </head>
 <body>
@@ -544,6 +549,7 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
     </div>
   </div>
   <div class="card" id="planCard" style="margin-top:16px"></div>
+  <div class="card" id="homeQR" style="margin-top:16px"></div>
   <div class="card" style="margin-top:16px"><h2 style="font-size:26px;margin-bottom:10px">Mes badges</h2><div class="badges" id="homeBadges"></div></div>
 </section>
 
@@ -3806,7 +3812,7 @@ function renderHome() {
   $('gameArt').style.background = g.col; $('gameArt').innerHTML = gameArt(g.id, 70); $('gameTxt').textContent = g.t + ' : ' + g.d;
   $('gameGo').onclick = () => { pendingGame = g.id; };
   $('homeBadges').innerHTML = badgesHTML();
-  renderPlan();
+  renderPlan(); renderHomeQR();
 }
 
 /* ================== VOCABULAIRE ================== */
@@ -5533,9 +5539,35 @@ function qrSVG(text, size = 220) {
     return `<svg class="qr" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="${W}" height="${W}" rx="2" fill="#fff"/><path d="${d}" fill="#1f3324"/></svg>`;
   } catch { return '<p class="small">QR code indisponible.</p>'; }
 }
+function qrLogoSVG(text, size = 240) {
+  try {
+    const q = qrcode(0, 'H'); q.addData(text); q.make();
+    const n = q.getModuleCount(), m = 3, W = n + m * 2, c0 = n / 2, L = Math.round(n * 0.26) | 1, lo = Math.floor(c0 - L / 2), hi = lo + L;
+    const finder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    let dots = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!q.isDark(r, c) || finder(r, c) || (r >= lo - 1 && r <= hi && c >= lo - 1 && c <= hi)) continue;
+      dots += `<rect x="${c + m + 0.04}" y="${r + m + 0.04}" width=".92" height=".92" rx=".3"/>`;
+    }
+    const fp = (x, y) => `<path d="M${x + m} ${y + m}h7v7h-7zM${x + m + 1} ${y + m + 1}v5h5v-5z" fill="#1f5e2a" fill-rule="evenodd"/><rect x="${x + m + 2}" y="${y + m + 2}" width="3" height="3" rx=".35" fill="#2e7d32"/>`;
+    const s = L + 1.2, x0 = lo - 0.6 + m, k = s / 32;
+    return `<svg class="qr qrLogo" viewBox="0 0 ${W} ${W}" width="${size}" height="${size}" role="img" aria-label="QR code de l'application">
+      <defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e7d32"/><stop offset="1" stop-color="#5f8f1c"/></linearGradient></defs>
+      <rect width="${W}" height="${W}" rx="${W * 0.12}" fill="#fff"/><g fill="url(#qg)">${dots}</g>${fp(0, 0)}${fp(n - 7, 0)}${fp(0, n - 7)}
+      <rect x="${x0 - .7}" y="${x0 - .7}" width="${s + 1.4}" height="${s + 1.4}" rx="${s * 0.3}" fill="#fff"/>
+      <g transform="translate(${x0} ${x0}) scale(${k})"><rect width="32" height="32" rx="9" fill="#3f9f52"/><path d="M9 22V10h3v12zM15 10h7v3h-4v2h3.5v3H18v4h-3z" fill="#fff"/><circle cx="25" cy="23" r="3" fill="#c5e1a5"/></g></svg>`;
+  } catch { return qrSVG(text, size); }
+}
+function renderHomeQR() {
+  const el = $('homeQR'); if (!el || el.dataset.ok) return; el.dataset.ok = '1';
+  el.innerHTML = `<div class="hqr"><div class="hqrCode">${qrLogoSVG(APP_URL, 210)}</div><div><h2 style="font-size:26px">Partage l'app</h2>
+    <p style="margin:4px 0 10px">Fais scanner ce code avec l'appareil photo d'un téléphone : <b>Mon coach IELTS s'ouvre tout de suite</b>, gratuitement et sans compte.</p>
+    <p class="small">Pour jouer contre un ami, crée un duel dans <a href="#jeux">Jeux › Duel</a> : il aura son propre QR code.</p>
+    <div class="btns"><button data-copy="${esc(APP_URL)}">Copier le lien</button></div></div></div>`;
+}
 function shareBox(kind, code) {
   const url = kind === 'duel' ? `${APP_URL}#duel-${code.toLowerCase()}` : APP_URL;
-  return `<div class="shareBox"><div class="qrWrap">${qrSVG(url)}${kind === 'duel' ? `<b class="qrCode">${esc(code)}</b>` : ''}</div>
+  return `<div class="shareBox"><div class="qrWrap">${kind === 'duel' ? qrSVG(url) : qrLogoSVG(url, 220)}${kind === 'duel' ? `<b class="qrCode">${esc(code)}</b>` : ''}</div>
     <div class="shTx"><h3>${kind === 'duel' ? 'Invite ton ami au duel' : 'Inviter mes amis'}</h3>
     <ol class="small"><li>Ton ami scanne le QR code avec l'appareil photo de son téléphone.</li><li>${kind === 'duel' ? `L'app s'ouvre directement sur le duel <b>${esc(code)}</b>, sans compte. Sinon : Jeux › Duel › « Rejoindre » avec ce code.` : 'L\'app s\'ouvre dans son navigateur, gratuitement et sans compte. Sa progression est gardée sur son propre téléphone.'}</li><li>Pour l'avoir comme une vraie app : menu du navigateur › « Ajouter à l'écran d'accueil ».</li></ol>
     <p class="small">Version web publique : tout fonctionne sauf les corrections et créations faites par Claude, réservées à la version Claude.</p>
