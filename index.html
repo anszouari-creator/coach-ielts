@@ -5582,6 +5582,8 @@ async function ensurePic(w, done) {
 /* ================== QR CODES ET INVITATIONS ================== */
 const APP_URL = 'https://anszouari-creator.github.io/coach-ielts/';
 const WEB = !window.claude?.use && /github\.io$/.test(location.hostname);
+const BUILD = '20261223-2110';
+if (WEB) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => { const m = /const BUILD = '([\d-]+)'/.exec(t); if (m && m[1] !== BUILD) { let k = 'cb-reload-' + m[1]; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch {} location.reload(); } }).catch(() => {});
 function qrSVG(text, size = 220) {
   try {
     const q = qrcode(0, 'M'); q.addData(text); q.make();
