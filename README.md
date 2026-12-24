@@ -2,7 +2,7 @@
 
 Une application conçue et créée par **Anas Zouari**.
 
-Application web gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2.
+Application web gratuite pour apprendre l'anglais et préparer l'IELTS, du niveau A1 au C2. Disponible en **français**, en **arabe (العربية)** et en **anglais**.
 
 **Ouvrir l'application : https://anszouari-creator.github.io/coach-ielts/**
 
@@ -16,6 +16,6 @@ La progression est gardée dans le navigateur de chaque personne. Aucune donnée
 
 ## Crédits et licences
 
-- Dictionnaire anglais-français : [FreeDict](https://freedict.org/) (eng-fra), licence GNU GPL.
+- Dictionnaires anglais-français (eng-fra) et anglais-arabe (eng-ara, liste Arabeyes) : [FreeDict](https://freedict.org/), licence GNU GPL.
 - Génération des QR codes : [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) de Kazuhiko Arase, licence MIT. « QR Code » est une marque déposée de DENSO WAVE INCORPORATED.
 - Création des PDF : [jsPDF](https://github.com/parallax/jsPDF), licence MIT (chargé depuis cdnjs).
