@@ -513,6 +513,10 @@ details.inv summary{cursor:pointer;font-weight:800;color:var(--go)}details.inv .
 @media(max-width:700px){#instFab{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;padding:10px 16px;min-height:44px;font-size:14px}}
 .spInst{margin-top:10px;min-height:40px;padding:8px 18px;border-radius:99px;border:1px solid #3f9f52;background:#fff;color:#2e7d32;font:700 14px Manrope,sans-serif;cursor:pointer;opacity:0;animation:spW .5s ease 3s forwards}
 #modal{z-index:130!important}
+.shGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:12px 0}
+.shBox{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.shBox button{align-self:flex-start}.shBox audio{width:100%;margin-top:4px}
+#shRecA.on{background:var(--bad);border-color:var(--bad);color:#fff}
 </style>
 </head>
 <body>
@@ -3746,12 +3750,13 @@ async function say(text, rate) {
 let micTarget = null, micBtn = null, micBase = '';
 function browserDictation() {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return null;
-  const cb = { p: [], f: [], s: [] }; let rec = null;
+  const cb = { p: [], f: [], s: [] }; let rec = null; const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const ERR = { 'not-allowed': 'Le micro est bloqué : autorise-le pour ce site (icône du cadenas dans la barre d\'adresse).', 'service-not-allowed': 'La reconnaissance vocale est bloquée dans ce navigateur. Essaie Chrome ou Safari.', 'no-speech': 'Je n\'ai rien entendu : parle plus fort, près du micro.', 'audio-capture': 'Aucun micro trouvé, ou il est utilisé par une autre application.', network: 'La reconnaissance vocale a besoin d\'internet.' };
   return {
     onPartial: f => cb.p.push(f), onFinal: f => cb.f.push(f), onState: f => cb.s.push(f),
-    start() { rec = new R(); rec.lang = 'en-GB'; rec.interimResults = true; rec.continuous = true;
+    start() { try { rec?.abort(); } catch {} rec = new R(); rec.lang = 'en-GB'; rec.interimResults = true; rec.continuous = !mobile; rec.maxAlternatives = 1;
       rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; (e.results[i].isFinal ? cb.f : cb.p).forEach(f => f({ text: t })); } };
-      rec.onend = () => cb.s.forEach(f => f({ state: 'idle' })); rec.onerror = () => {};
+      rec.onend = () => cb.s.forEach(f => f({ state: 'idle' })); rec.onerror = e => { if (e.error !== 'aborted') toast(ERR[e.error] || 'Erreur de reconnaissance vocale : ' + e.error); };
       rec.start(); cb.s.forEach(f => f({ state: 'listening' })); return Promise.resolve(); },
     stop() { rec?.stop(); return Promise.resolve(); }
   };
@@ -5015,30 +5020,60 @@ function renderShadow(res = '') {
   const avg = S.shad.length ? Math.round(S.shad.slice(-10).reduce((a, x) => a + x.s, 0) / Math.min(10, S.shad.length)) : null;
   $('sShadow').innerHTML = `<p class="small" style="margin:0 0 8px">Technique du <b>shadowing</b> : écoute le modèle, répète en l'imitant (rythme, intonation), et l'app compare mot par mot ce qu'elle a compris.${avg != null ? ` Moyenne récente : <b>${avg} %</b>` : ''}</p>
     <p class="q en shQ">${esc(SH.s)}</p>
-    <div class="btns"><button id="shL">Écouter le modèle</button><button id="shS">Lentement</button><button class="go" id="shRec">${SH.on ? 'Arrêter et comparer' : 'Je répète (micro)'}</button>${SH.url ? '<button id="shMe">Écouter ma voix</button>' : ''}<button id="shN">Autre phrase</button></div>
-    <div class="recDot ${SH.on ? '' : 'hide'}"><i></i> Enregistrement en cours… parle maintenant</div>
+    <div class="btns"><button id="shL">Écouter le modèle</button><button id="shS">Lentement</button><button id="shN">Autre phrase</button></div>
+    <div class="shGrid">
+      <div class="shBox"><b>1. Score de prononciation</b><span class="small">L'app écoute ta phrase et compare chaque mot.</span><button class="go" id="shRec">Je répète (micro)</button><div class="recDot hide" id="shDot1"><i></i> Je t'écoute… parle maintenant</div></div>
+      <div class="shBox"><b>2. Entendre ma voix</b><span class="small">Enregistre-toi, puis compare avec le modèle.</span><button id="shRecA">M'enregistrer</button><div class="recDot hide" id="shDot2"><i></i> Enregistrement… touche « Arrêter »</div><div id="shPlay">${SH.url ? `<audio controls src="${SH.url}"></audio>` : ''}</div></div>
+    </div>
     <label class="f" for="shTxt">Ce que l'app a compris</label><textarea id="shTxt" style="min-height:56px" placeholder="Ta phrase apparaîtra ici (tu peux aussi la taper pour tester l'orthographe)"></textarea>
     <div class="btns"><button id="shCmp">Comparer</button></div>
     <div id="shRes">${res}</div>`;
 }
-async function shStart() {
-  SH.on = true; SH.chunks = []; $('shTxt').value = ''; $('shRes').innerHTML = ''; shUI();
-  if (dictation) { SH.mb = document.createElement('button'); micClick(SH.mb, $('shTxt')); }
-  try {
-    SH.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    SH.rec = new MediaRecorder(SH.stream); SH.rec.ondataavailable = e => e.data.size && SH.chunks.push(e.data);
-    SH.rec.onstop = () => { if (SH.url) URL.revokeObjectURL(SH.url); SH.url = SH.chunks.length ? URL.createObjectURL(new Blob(SH.chunks, { type: SH.rec.mimeType || 'audio/webm' })) : null; SH.stream?.getTracks().forEach(t => t.stop()); SH.stream = null; shCompare(); };
-    SH.rec.start();
-  } catch { SH.rec = null; }
-  if (!dictation && !SH.rec) { SH.on = false; $('shRes').innerHTML = '<p class="bad">Micro indisponible dans cet affichage. Tape la phrase pour t\'entraîner, ou ouvre l\'app sur ordinateur.</p>'; }
-  shUI();
+function micErr(e) {
+  const n = e?.name || e?.code || '';
+  if (/NotAllowed|not_granted|Security/i.test(n)) return 'Le micro est bloqué. Autorise le micro pour ce site (icône de cadenas ou de micro dans la barre d\'adresse), puis réessaie. Dans Claude, si la page se recharge après l\'autorisation, réessaie simplement.';
+  if (/NotFound|Overconstrained/i.test(n)) return 'Aucun micro trouvé sur cet appareil.';
+  if (/NotReadable|Abort/i.test(n)) return 'Le micro est déjà utilisé par une autre application. Ferme-la puis réessaie.';
+  return 'Le micro n\'est pas disponible dans cet affichage. Essaie dans Chrome ou Edge, ou sur le site public de l\'app.';
 }
-function shUI() { const b = $('shRec'); if (b) { b.textContent = SH.on ? 'Arrêter et comparer' : 'Je répète (micro)'; b.classList.toggle('on', SH.on); } document.querySelector('#sShadow .recDot')?.classList.toggle('hide', !SH.on); }
+function shStart() {
+  if (!dictation) { $('shRes').innerHTML = '<p class="bad">La reconnaissance vocale n\'est pas disponible dans ce navigateur. Utilise Chrome, Edge ou Safari, ou tape la phrase. Tu peux quand même utiliser « M\'enregistrer » pour entendre ta voix.</p>'; return; }
+  if (SH.recA) shStopRec();
+  SH.on = true; $('shTxt').value = ''; $('shRes').innerHTML = ''; shUI();
+  SH.mb = document.createElement('button'); micClick(SH.mb, $('shTxt'));
+  clearTimeout(SH.to); SH.to = setTimeout(() => { if (SH.on) shStop(); }, 15000);
+}
+function shUI() {
+  const b = $('shRec'); if (b) { b.textContent = SH.on ? 'Arrêter et comparer' : 'Je répète (micro)'; b.classList.toggle('on', SH.on); }
+  const a = $('shRecA'); if (a) { a.textContent = SH.recA ? 'Arrêter l\'enregistrement' : (SH.url ? 'M\'enregistrer à nouveau' : 'M\'enregistrer'); a.classList.toggle('on', !!SH.recA); }
+  $('shDot1')?.classList.toggle('hide', !SH.on); $('shDot2')?.classList.toggle('hide', !SH.recA);
+}
 function shStop() {
-  SH.on = false; shUI();
-  if (dictation && micBtn) { dictation.stop().catch(() => {}); }
-  if (SH.rec && SH.rec.state !== 'inactive') SH.rec.stop(); else shCompare();
+  SH.on = false; clearTimeout(SH.to); shUI();
+  if (dictation) dictation.stop().catch(() => {});
+  setTimeout(shCompare, 700);
 }
+async function shStartRec() {
+  if (SH.on) shStop();
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { $('shRes').innerHTML = `<p class="bad">${micErr()}</p>`; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+    const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined), chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' });
+      if (SH.url) URL.revokeObjectURL(SH.url);
+      SH.url = blob.size > 800 ? URL.createObjectURL(blob) : null; SH.recA = null; shUI();
+      $('shPlay').innerHTML = SH.url ? `<audio controls src="${SH.url}"></audio>` : '<p class="bad small">Enregistrement vide : vérifie que le micro capte bien ta voix.</p>';
+      if (SH.url) { const au = $('shPlay').querySelector('audio'); au.play().catch(() => {}); }
+    };
+    rec.start(250); SH.recA = rec; $('shRes').innerHTML = ''; shUI();
+    clearTimeout(SH.to2); SH.to2 = setTimeout(() => { if (SH.recA === rec) shStopRec(); }, 20000);
+  } catch (e) { SH.recA = null; shUI(); $('shRes').innerHTML = `<p class="bad">${micErr(e)}</p>`; }
+}
+function shStopRec() { const r = SH.recA; clearTimeout(SH.to2); if (r && r.state !== 'inactive') r.stop(); }
 function shCompare() {
   setTimeout(() => {
     const said = $('shTxt').value.trim(); if (!said) { $('shRes').innerHTML = '<p class="small">Rien n\'a été compris. Parle plus près du micro, ou tape ta phrase.</p>'; return; }
@@ -5053,7 +5088,6 @@ function shCompare() {
     $('shRes').innerHTML = `<p style="font-weight:800;font-size:22px;margin:10px 0 4px" class="${s >= 85 ? 'ok' : s >= 60 ? 'mid' : 'bad'}">${s} % des mots reconnus</p><div class="diff en">${out.join('')}</div><p class="small">Vert : bien prononcé · rouge : mot non reconnu, réécoute-le et répète.</p>
       ${miss.length ? `<div class="btns">${[...new Set(miss)].slice(0, 6).map(w => `<button class="say" data-shw="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
       ${tips.length ? `<div class="tip"><b>Astuces de prononciation</b><ul style="margin:6px 0 0;padding-left:1.1em">${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
-    if (SH.url && !$('shMe')) { const nb = document.createElement('button'); nb.id = 'shMe'; nb.textContent = 'Écouter ma voix'; $('shN').before(nb); }
     if (s >= 85) confetti(innerWidth / 2, innerHeight / 2, 50);
     sfx(s >= 85 ? 'ok' : 'bad'); bump('shad', 1, s >= 85 ? 5 : 2, $('shRes'));
   }, 400);
@@ -5063,10 +5097,10 @@ $('sShadow').onclick = e => {
   if (b.dataset.shw) return sayV(b.dataset.shw, null, 0.8);
   if (b.id === 'shL') return sayV(SH.s);
   if (b.id === 'shS') return sayV(SH.s, null, 0.72);
-  if (b.id === 'shN') { if (SH.on) shStop(); return nextShadow(); }
-  if (b.id === 'shMe' && SH.url) { new Audio(SH.url).play().catch(() => toast('Lecture impossible ici.')); return; }
+  if (b.id === 'shN') { if (SH.on) shStop(); if (SH.recA) shStopRec(); return nextShadow(); }
   if (b.id === 'shCmp') return shCompare();
   if (b.id === 'shRec') return SH.on ? shStop() : shStart();
+  if (b.id === 'shRecA') return SH.recA ? shStopRec() : shStartRec();
 };
 
 /* ================== 5. ANGLAIS PRO ================== */
@@ -5592,7 +5626,7 @@ async function ensurePic(w, done) {
 /* ================== QR CODES ET INVITATIONS ================== */
 const APP_URL = 'https://anszouari-creator.github.io/coach-ielts/';
 const WEB = !window.claude?.use && /github\.io$/.test(location.hostname);
-const BUILD = '20261223-2135';
+const BUILD = '20261224-1430';
 if (WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const UA = navigator.userAgent, isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
